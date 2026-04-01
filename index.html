@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Puerto Rico Anniversary Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #0e1a14;
+      --color-bg-deep: #08110d;
+      --color-surface: #17261d;
+      --color-text: #f7f5ef;
+      --color-text-secondary: #ddd7c6;
+      --color-text-muted: #a9b59e;
+      --color-accent-1: #39b56a;
+      --color-accent-2: #f4c95d;
+      --color-accent-3: #c73e5d;
+      --color-accent-4: #3a86ff;
+      --color-glass-bg: rgba(255,255,255,0.07);
+      --color-glass-border: rgba(255,255,255,0.10);
+      --color-vignette: rgba(0,0,0,0.42);
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #0e1a14; --color-text: #f7f5ef; --glow-color-rgb: 57,181,106; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--color-bg); }
+    body { font-family: 'Inter', sans-serif; color: var(--color-text); overflow: hidden; }
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.96); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; background: linear-gradient(145deg, #0e1a14, #08110d); }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1180px; padding: clamp(1.5rem, 4vw, 4rem); }
+    .nav-controls { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(14px); border-radius: 999px; padding: 10px 22px; }
+    .nav-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; color: #f4c95d; background: rgba(255,255,255,0.08); font-size: 1.2rem; }
+    .slide-dots { display: flex; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.16); cursor: pointer; transition: 0.25s ease; }
+    .dot.active { background: #39b56a; transform: scale(1.25); }
+    .slide-counter { min-width: 48px; text-align: center; color: #a9b59e; font-size: 0.82rem; }
+    .reveal { opacity: 0; transform: translateY(22px); }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 999px; filter: blur(90px); animation: float-slow 16s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 18s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 22s ease-in-out infinite reverse; }
+    .blob:nth-child(4) { animation: float-drift 20s ease-in-out infinite reverse; }
+    .particle-canvas, .particle-canvas-ambient { position: absolute; inset: 0; z-index: 1; }
+    .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); opacity: 0.03; mix-blend-mode: overlay; }
+    .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at center, transparent 48%, rgba(0,0,0,0.44) 100%); }
+    .mouse-spotlight { position: fixed; inset: 0; z-index: 99; pointer-events: none; }
+    .glass-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(14px); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.22); }
+    .tropical-card { position: relative; overflow: hidden; }
+    .tropical-card:before { content: ''; position: absolute; inset: 0; background: linear-gradient(140deg, rgba(57,181,106,0.12), rgba(58,134,255,0.06), rgba(244,201,93,0.08)); }
+    .leaf-outline { position: absolute; border: 1px solid rgba(255,255,255,0.10); border-radius: 999px 999px 0 999px; transform: rotate(25deg); opacity: 0.35; }
+    .hero-badge { letter-spacing: 0.45em; text-transform: uppercase; color: #ddd7c6; font-size: 0.82rem; }
+    .title-gradient { background: linear-gradient(135deg, #39b56a, #f4c95d, #3a86ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .check-item { display: grid; grid-template-columns: 42px 1fr; gap: 16px; align-items: start; }
+    .check-icon { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(57,181,106,0.18); color: #f4c95d; border: 1px solid rgba(255,255,255,0.12); font-size: 1.05rem; }
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline:before { content: ''; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(to bottom, #39b56a, #f4c95d, #3a86ff); opacity: 0.8; }
+    .timeline-item { position: relative; padding-left: 22px; }
+    .timeline-item:before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; left: -1px; top: 8px; background: #f4c95d; box-shadow: 0 0 0 6px rgba(244,201,93,0.14); }
+    .empty-box { min-height: 240px; border: 1.5px dashed rgba(255,255,255,0.22); border-radius: 24px; background: rgba(255,255,255,0.04); }
+    .deco-shape { position: absolute; z-index: 1; pointer-events: none; opacity: 0.18; filter: blur(0.2px); }
+    .stat-pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10); color: #ddd7c6; }
+    @keyframes float-slow {
+      0%,100% { transform: translate(0,0) scale(1); }
+      30% { transform: translate(52px,-38px) scale(1.12); }
+      65% { transform: translate(-30px,34px) scale(0.9); }
+    }
+    @keyframes float-drift {
+      0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+      33% { transform: translate(-42px,-56px) rotate(4deg) scale(1.08); }
+      66% { transform: translate(38px,28px) rotate(-3deg) scale(0.92); }
+    }
+    @keyframes float-hero {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+    }
+    .hero-emoji { font-size: 120px; animation: float-hero 3.4s ease-in-out infinite; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.25)); }
+    @media (max-width: 900px) {
+      .split-grid, .triple-grid, .double-grid { grid-template-columns: 1fr !important; }
+      .hero-emoji { font-size: 88px; }
+    }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="deck">
+
+  <div class="slide active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:480px;height:480px;top:-120px;right:-80px;background:#39b56a;opacity:.16"></div>
+      <div class="blob" style="width:360px;height:360px;left:-110px;bottom:-100px;background:#3a86ff;opacity:.10"></div>
+      <div class="blob" style="width:260px;height:260px;left:22%;top:18%;background:#f4c95d;opacity:.11"></div>
+      <div class="blob" style="width:220px;height:220px;right:24%;bottom:16%;background:#c73e5d;opacity:.09"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="deco-shape leaf-outline" data-speed="0.03" style="width:180px;height:280px;left:8%;top:14%"></div>
+    <div class="deco-shape leaf-outline" data-speed="0.05" style="width:140px;height:220px;right:11%;bottom:16%;transform:rotate(-18deg)"></div>
+    <div class="content text-center">
+      <div class="hero-emoji reveal">🌴💘</div>
+      <p class="hero-badge reveal mb-4">Anniversary in Puerto Rico</p>
+      <h1 class="font-display title-gradient text-[clamp(2.8rem,6.5vw,5.5rem)] font-black tracking-tight mb-4 reveal">Emre &amp; Irie</h1>
+      <p class="text-[clamp(1rem,1.8vw,1.45rem)] text-text-secondary reveal">Our Adventure</p>
+      <div class="mt-8 flex items-center justify-center gap-3 flex-wrap reveal">
+        <span class="stat-pill">🌺 Romantic</span>
+        <span class="stat-pill">🌊 Tropical</span>
+        <span class="stat-pill">✨ Anniversary Trip</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="2">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-80px;right:-60px;background:#39b56a;opacity:.09"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-80px;left:-40px;background:#f4c95d;opacity:.07"></div>
+      <div class="blob" style="width:220px;height:220px;top:46%;right:22%;background:#3a86ff;opacity:.06"></div>
+    </div>
+    <div class="content">
+      <div class="glass-card tropical-card p-10 reveal">
+        <div class="grid double-grid" style="display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;">
+          <div>
+            <p class="hero-badge mb-4 reveal">For tonight</p>
+            <h2 class="font-display text-[clamp(2rem,4vw,3.2rem)] font-bold mb-4 reveal">Our anniversary getaway</h2>
+            <p class="text-lg text-text-secondary leading-relaxed reveal">A little preview of our Puerto Rico trip for tonight, with all the fun, romance, and island energy still ahead of us.</p>
+            <div class="mt-6 flex gap-3 flex-wrap reveal">
+              <span class="stat-pill">🌿 Dark botanical</span>
+              <span class="stat-pill">🇵🇷 Puerto Rican accents</span>
+              <span class="stat-pill">🎞️ Smooth transitions</span>
+            </div>
+          </div>
+          <div class="grid triple-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
+            <div class="glass-card p-6 reveal"><div class="text-3xl mb-3">🥂</div><div class="font-semibold mb-1">Sweet / Cute</div><div class="text-sm text-text-muted">Soft details and warm moments.</div></div>
+            <div class="glass-card p-6 reveal"><div class="text-3xl mb-3">🌴</div><div class="font-semibold mb-1">Fun / Adventurous</div><div class="text-sm text-text-muted">Island energy and movement.</div></div>
+            <div class="glass-card p-6 reveal"><div class="text-3xl mb-3">✨</div><div class="font-semibold mb-1">Date-Night</div><div class="text-sm text-text-muted">Upscale atmosphere without losing playfulness.</div></div>
+            <div class="glass-card p-6 reveal"><div class="text-3xl mb-3">💌</div><div class="font-semibold mb-1">For us</div><div class="text-sm text-text-muted">A few moments are still open for whatever we feel like doing together.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="3">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-90px;right:-70px;background:#3a86ff;opacity:.09"></div>
+      <div class="blob" style="width:280px;height:280px;bottom:-80px;left:-60px;background:#39b56a;opacity:.08"></div>
+      <div class="blob" style="width:220px;height:220px;left:18%;top:20%;background:#f4c95d;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">Before wheels up</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">✈️ The Flight Plan</h2>
+      <div class="grid double-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;">
+        <div class="grid" style="display:grid;gap:18px;grid-template-rows:1fr 1fr;">
+          <div class="glass-card p-7 reveal" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
+            <div class="text-accent-2 font-semibold mb-2">🛫 Outbound: Dallas (DFW) → San Juan (SJU)</div>
+            <div class="text-text-secondary leading-8">Date: Wednesday, June 17, 2026<br>Departure: 5:45 PM 🌅 (Catching that evening light!)<br>Arrival: 11:39 PM 🌙 (Welcome to Puerto Rico!)<br>Flight #: AA 702<br>Class: Economy (B)<br>Confirmation: CRVGUY 🎟️</div>
+          </div>
+          <div class="glass-card p-7 reveal" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
+            <div class="text-accent-2 font-semibold mb-2">🛬 Returning: San Juan (SJU) → Dallas (DFW)</div>
+            <div class="text-text-secondary leading-8">Date: Sunday, June 21, 2026<br>Departure: 5:30 AM 😴 (Early bird gets back to Texas!)<br>Arrival: 9:50 AM 🏠<br>Flight #: AA 1847</div>
+          </div>
+        </div>
+        <div class="grid" style="display:grid;gap:18px;grid-template-rows:1fr 1fr;">
+          <div class="glass-card p-7 reveal" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
+            <div class="text-3xl mb-3">🧳</div>
+            <div class="font-semibold mb-2 text-accent-2">The "Bag Situation"</div>
+            <div class="text-text-secondary leading-relaxed">I’ve got this mapped out so we don't get hit with those extra fees!</div>
+            <div class="mt-4 text-text-secondary leading-relaxed">Our Plan: We each get 1 Carry-on bag + 1 Personal item (like a backpack) for free! 🎒</div>
+            <div class="mt-4 text-text-secondary leading-relaxed">Just in Case: If we decide we need to check a bag: $35 if we add it online before the flight. 📲 $45 if we wait until the kiosk at the airport. 💸</div>
+          </div>
+          <div class="glass-card p-7 reveal" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
+            <div class="text-3xl mb-3">💡</div>
+            <div class="font-semibold mb-2 text-accent-2">Travel Checklist</div>
+            <div class="text-text-secondary leading-relaxed">The App: Make sure you have the American Airlines app downloaded for our mobile boarding passes. 📱</div>
+            <div class="mt-3 text-text-secondary leading-relaxed">Timing: Since we're flying out of DFW at 5:45 PM on a Wednesday, we should aim to be at the airport by 3:45 PM to breeze through security.</div>
+            <div class="mt-3 text-text-secondary leading-relaxed">Power: Don't forget the portable chargers! 🔋</div>
+            <div class="mt-3 text-text-secondary leading-relaxed">Snacks: The flight says "Food for purchase," so maybe we grab a quick bite at DFW before we board! 🍔</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="4">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:380px;height:380px;top:-90px;left:-80px;background:#3a86ff;opacity:.09"></div>
+      <div class="blob" style="width:280px;height:280px;bottom:-70px;right:-50px;background:#39b56a;opacity:.08"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">🗺️ Our Adventure</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">🗓️ Wednesday, June 17: Arrival &amp; Island Vibes</h2>
+      <div class="grid split-grid" style="display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start;">
+        <div class="glass-card p-8 reveal">
+          <div class="timeline">
+            <div class="timeline-item reveal mb-6"><div class="text-accent-2 font-semibold mb-1">11:39 PM</div><div class="text-lg">Touchdown in San Juan! 🇵🇷✈️</div></div>
+            <div class="timeline-item reveal mb-6"><div class="text-accent-2 font-semibold mb-1">Midnight</div><div class="text-lg">Grab our bags and head to the <strong>Rideshare Pickup Zone</strong>.</div></div>
+            <div class="timeline-item reveal mb-6"><div class="text-accent-2 font-semibold mb-1">12:30 AM</div><div class="text-lg">Check-in at <strong>El Colonial</strong>.</div></div>
+            <div class="timeline-item reveal mb-6"><div class="text-accent-2 font-semibold mb-1">12:45 AM</div><div class="text-lg">Since the bar is 24/7, our first anniversary toast happens immediately. 🥂✨</div></div>
+            <div class="timeline-item reveal"><div class="text-accent-2 font-semibold mb-1">1:00 AM</div><div class="text-lg">Crash in the Signature Room and wake up in paradise. 💤</div></div>
+          </div>
+        </div>
+        <div class="grid" style="display:grid;gap:18px;">
+          <div class="glass-card p-7 reveal">
+            <div class="text-3xl mb-3">📱</div>
+            <div class="font-semibold mb-2 text-accent-2">Uber Tip</div>
+            <div class="text-text-secondary leading-relaxed">At SJU, Ubers pick up at a specific designated area (usually upstairs on the Departure level, but the app will guide us!).</div>
+          </div>
+          <div class="glass-card p-7 reveal">
+            <div class="text-3xl mb-3">🚗</div>
+            <div class="font-semibold mb-2 text-accent-2">The Ride</div>
+            <div class="text-text-secondary leading-relaxed">It's about a 15-20 minute drive to Old San Juan. Costs usually run between $15-$22.</div>
+          </div>
+          <div class="glass-card p-7 reveal">
+            <div class="text-5xl text-center">🌙🌺</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><div class="slide" data-slide="5">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-90px;left:-70px;background:#39b56a;opacity:.09"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-90px;right:-40px;background:#3a86ff;opacity:.08"></div>
+      <div class="blob" style="width:180px;height:180px;left:54%;top:12%;background:#f4c95d;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">🗺️ Our Adventure</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">🗓️ Thursday, June 18: Exploring the Old City</h2>
+      <div class="grid double-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+        <div class="glass-card p-7 reveal check-item">
+          <div class="check-icon">☕️</div>
+          <div><div class="font-semibold text-accent-2 mb-1">Morning</div><div class="text-lg">Coffee on our private balcony ☕️</div></div>
+        </div>
+        <div class="glass-card p-7 reveal check-item">
+          <div class="check-icon">🏰</div>
+          <div><div class="font-semibold text-accent-2 mb-1">Walk</div><div class="text-lg">Walk to El Morro (The big fort on the hill) 🏰</div></div>
+        </div>
+        <div class="glass-card p-7 reveal check-item">
+          <div class="check-icon">🌈</div>
+          <div><div class="font-semibold text-accent-2 mb-1">Explore</div><div class="text-lg">Explore the colorful streets of Old San Juan 🌈</div></div>
+        </div>
+        <div class="glass-card p-7 reveal check-item">
+          <div class="check-icon">💡</div>
+          <div><div class="font-semibold text-accent-2 mb-1">Open spot</div><div class="text-lg">(Open for your ideas, Irie!)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="6">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-60px;right:-50px;background:#f4c95d;opacity:.08"></div>
+      <div class="blob" style="width:280px;height:280px;left:-70px;bottom:-80px;background:#39b56a;opacity:.08"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">Unfinalized by design</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">🗓️ Friday, June 19: [Empty - To be filled!]</h2>
+      <div class="grid split-grid" style="display:grid;grid-template-columns:.95fr 1.05fr;gap:24px;align-items:center;">
+        <div class="glass-card p-8 reveal">
+          <div class="text-6xl mb-5">🌺</div>
+          <div class="text-xl font-semibold mb-3 text-accent-2">Left open on purpose</div>
+          <div class="text-text-secondary leading-relaxed">A little open space in the trip for whatever sounds best in the moment.</div>
+        </div>
+        <div class="empty-box p-8 reveal flex items-center justify-center text-center">
+          <div>
+            <div class="text-5xl mb-4">✨</div>
+            <div class="text-xl text-text-secondary">[Empty - To be filled!]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="7">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-100px;left:-60px;background:#3a86ff;opacity:.08"></div>
+      <div class="blob" style="width:270px;height:270px;bottom:-80px;right:-40px;background:#c73e5d;opacity:.07"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">Unfinalized by design</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">🗓️ Saturday, June 20: [Empty - To be filled!]</h2>
+      <div class="grid split-grid" style="display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;">
+        <div class="empty-box p-8 reveal flex items-center justify-center text-center">
+          <div>
+            <div class="text-5xl mb-4">🌴</div>
+            <div class="text-xl text-text-secondary">[Empty - To be filled!]</div>
+          </div>
+        </div>
+        <div class="glass-card p-8 reveal">
+          <div class="text-6xl mb-5">💫</div>
+          <div class="text-xl font-semibold mb-3 text-accent-2">Room to improvise</div>
+          <div class="text-text-secondary leading-relaxed">A blank page for something spontaneous, romantic, or adventurous once we get there.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="8">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:350px;height:350px;top:-80px;right:-60px;background:#39b56a;opacity:.10"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-80px;left:-50px;background:#f4c95d;opacity:.08"></div>
+      <div class="blob" style="width:200px;height:200px;left:52%;top:22%;background:#3a86ff;opacity:.06"></div>
+    </div>
+    <div class="content">
+      <p class="hero-badge mb-3 reveal">🗺️ Our Adventure</p>
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">🗓️ Sunday, June 21: Departure</h2>
+      <div class="grid split-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;">
+        <div class="glass-card p-8 reveal">
+          <div class="timeline">
+            <div class="timeline-item reveal mb-8"><div class="text-accent-2 font-semibold mb-1">3:30 AM</div><div class="text-xl">Final Uber back to SJU airport. 🚕</div></div>
+            <div class="timeline-item reveal"><div class="text-accent-2 font-semibold mb-1">5:30 AM</div><div class="text-xl">Flight departs. ✈️🏠</div></div>
+          </div>
+        </div>
+        <div class="glass-card p-8 reveal text-center">
+          <div class="text-7xl mb-4">🌅✈️</div>
+          <div class="text-xl text-text-secondary leading-relaxed">One last early ride, one last airport moment, and then home with the whole trip behind us.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="9">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:500px;height:500px;top:-140px;right:-100px;background:#39b56a;opacity:.15"></div>
+      <div class="blob" style="width:300px;height:300px;bottom:-90px;left:-60px;background:#3a86ff;opacity:.10"></div>
+      <div class="blob" style="width:240px;height:240px;left:24%;top:28%;background:#f4c95d;opacity:.10"></div>
+      <div class="blob" style="width:200px;height:200px;right:24%;bottom:16%;background:#c73e5d;opacity:.08"></div>
+    </div>
+    <canvas class="particle-canvas"></canvas>
+    <div class="content text-center">
+      <div class="hero-emoji reveal">🥂🌴</div>
+      <p class="hero-badge mb-4 reveal">For tonight</p>
+      <h2 class="font-display title-gradient text-[clamp(2.5rem,5.8vw,4.8rem)] font-black tracking-tight mb-4 reveal">Puerto Rico</h2>
+      <p class="text-[clamp(1rem,1.6vw,1.3rem)] text-text-secondary reveal">Just us, Puerto Rico, and a few days that already feel worth looking forward to.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-controls" aria-label="Slide navigation">
+  <button class="nav-btn" onclick="changeSlide(-1)" aria-label="Previous slide">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)" aria-label="Next slide">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 9</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 1 ? ' active' : '');
+  dot.onclick = () => goToSlide(i);
+  dotsContainer.appendChild(dot);
+}
+function goToSlide(n) {
+  const prev = document.querySelector('.slide.active');
+  const next = document.querySelector(`.slide[data-slide="${n}"]`);
+  if (prev) prev.classList.remove('active');
+  if (next) { next.classList.add('active'); animateSlide(next); }
+  current = n; updateNav();
+}
+function changeSlide(dir) {
+  let next = current + dir;
+  if (next < 1) next = total;
+  if (next > total) next = 1;
+  goToSlide(next);
+}
+function updateNav() {
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+  counter.textContent = `${current} / ${total}`;
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+});
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+});
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transition = 'none';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(22px)';
+    el.offsetHeight;
+    const delay = i * 0.08;
+    el.style.transition = `opacity 0.45s ease ${delay}s, transform 0.45s ease ${delay}s`;
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}
+document.addEventListener('mousemove', e => {
+  const spotlight = document.querySelector('.mouse-spotlight');
+  spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(57,181,106,0.08), transparent 40%)`;
+});
+(function() {
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+  function tick() {
+    const ox = (mouseX - cx) / cx, oy = (mouseY - cy) / cy;
+    document.querySelectorAll('.deco-shape').forEach(shape => {
+      const speed = parseFloat(shape.dataset.speed) || 0.03;
+      shape.style.transform = `translate(${ox * speed * 100}px, ${oy * speed * 100}px) rotate(22deg)`;
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+window.initParticles = function(canvas, options) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const interactive = options.interactive !== false;
+  const count = options.count || (interactive ? 55 : 18);
+  let mx = -1000, my = -1000;
+  const particles = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+    size: Math.random() * 2.4 + 0.8, alpha: Math.random() * 0.28 + 0.08
+  }));
+  if (interactive) {
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      mx = e.clientX - rect.left; my = e.clientY - rect.top;
+    });
+    canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      if (interactive) {
+        const dx = p.x - mx, dy = p.y - my;
+        const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+        if (dist < 120) {
+          const force = (120 - dist) / 120 * 1.6;
+          p.vx += (dx / dist) * force * 0.08;
+          p.vy += (dy / dist) * force * 0.08;
+        }
+      }
+      p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(244,201,93,${p.alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+animateSlide(document.querySelector('.slide.active'));
+</script>
+</body>
+</html>
